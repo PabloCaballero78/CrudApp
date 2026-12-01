@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { Redirect } from "react-router-dom";
 import AuthService from "../services/auth-service";
 
 export default class Profile extends Component {
@@ -12,6 +13,9 @@ export default class Profile extends Component {
 
   render() {
     const { currentUser } = this.state;
+    if (!currentUser) {
+      return <Redirect to="/login" />;
+    }
 
     return (
       <div className="container">

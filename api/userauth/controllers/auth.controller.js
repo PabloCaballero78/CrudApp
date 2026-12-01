@@ -12,10 +12,10 @@ export async function signup (req, res, next) {
 
     userModel.create(user, function(err, createdUser) {
         if(err) {
-            res.json({
-                error : err
-            })  
-          return;
+            const duplicado = err.code === 11000;
+            return res.status(400).send({
+                message: duplicado ? "El usuario o email ya existe." : (err.message || "No se pudo crear el usuario.")
+            });
         }
         
         var token = jwt.sign({ id: createdUser._id.toString() }, secret, {
@@ -57,7 +57,7 @@ export function signin(req, res) {
         });
       }
 
-      var token = jsonwebtoken.sign({ id: user.id }, secret, {
+      var token = jwt.sign({ id: user.id }, secret, {
         expiresIn: 86400 // 24 hours
       });
 
