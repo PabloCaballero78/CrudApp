@@ -8,8 +8,11 @@ services:
       - mongodata:/data/db
 
   backend:
-    build: .
-    image: crudapp-api:latest
+    build:
+      context: .
+      labels:
+        org.opencontainers.image.source: https://github.com/PabloCaballero78/CrudApp
+    image: ghcr.io/pablocaballero78/crudapp-backend:latest
     restart: unless-stopped
     depends_on:
       - mongo
@@ -23,9 +26,11 @@ services:
   frontend:
     build:
       context: ./front/react-jwt-auth
+      labels:
+        org.opencontainers.image.source: https://github.com/PabloCaballero78/CrudApp
       args:
         REACT_APP_API_URL: http://localhost:4000
-    image: crudapp-front:latest
+    image: ghcr.io/pablocaballero78/crudapp-frontend:latest
     restart: unless-stopped
     depends_on:
       - backend
