@@ -14,15 +14,13 @@ export default class Home extends Component {
     UserService.getPublicContent().then(
       response => {
         this.setState({
-          content: response.data
+          content: Array.isArray(response.data) ? response.data : []
         });
       },
       error => {
+        // Si el backend no responde con una lista, mostrar la página vacía en vez de romperla
         this.setState({
-          content:
-            (error.response && error.response.data) ||
-            error.message ||
-            error.toString()
+          content: []
         });
       }
     );
@@ -32,6 +30,12 @@ export default class Home extends Component {
   render() {
     return (
       <div className="container">
+        {this.state.content.length === 0 && (
+          <header className="jumbotron">
+            <h3>Bienvenido a CrudApp</h3>
+            <p>Aún no hay publicaciones. Usa Sign Up / Login en la barra superior.</p>
+          </header>
+        )}
         {this.state.content.map((item) => (
         <header className="jumbotron">
           <div className="row justify-content-between">
@@ -47,7 +51,7 @@ export default class Home extends Component {
           <br />
           <h4>{item.content}</h4>
           <br />
-          <b className="float-right">{item.createdAt.split("T")[0]}</b>
+          <b className="float-right">{item.createdAt ? item.createdAt.split("T")[0] : ""}</b>
 
         </header>
         ))}
