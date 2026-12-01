@@ -1,0 +1,36 @@
+name: crudapp
+
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    volumes:
+      - mongodata:/data/db
+
+  backend:
+    build: .
+    image: crudapp-api:latest
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      PORT: 4000
+      DB_URL: mongodb://mongo:27017/crud-mean
+      JWT_SECRET: node-secret-key
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./front/react-jwt-auth
+      args:
+        REACT_APP_API_URL: http://localhost:4000
+    image: crudapp-front:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3001:80"
+
+volumes:
+  mongodata:
